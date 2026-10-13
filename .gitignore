@@ -1,0 +1,17 @@
+# Virtual environment — never upload this
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Local database / output files
+*.sqlite
+*.db
+
+# VS Code settings
+.vscode/
+
+# OS junk
+Thumbs.db
+.DS_Store
