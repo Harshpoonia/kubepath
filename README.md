@@ -30,34 +30,42 @@ behind every link and the assumptions behind every claim.
 A workload where an internet-facing Service routes to a Pod whose ServiceAccount
 is granted cluster-wide secret access:
 
+## Example
+
+A workload where an internet-facing Service routes to a Pod whose ServiceAccount
+is granted cluster-wide secret access:
+
 ```
 python -m kubepath analyze tests/manifests/vulnerable
 ```
+
+```
 ✗ Attack paths found: 1
 
-[1] APT-001 — Exposed Workload to Sensitive Secret
-Severity: Critical — Externally exposed Service reaches Secret
-‘default/Secret/db-credentials’ through a ClusterRole, giving
-cluster-wide access to secret data.
-Path:
-default/Service/web-svc → default/Pod/web →
-default/ServiceAccount/web-sa → cluster/ClusterRole/secret-reader →
-default/Secret/db-credentials
-Evidence per hop:
-• Service → Pod: spec.selector {‘app’: ‘frontend’} ⊆ pod labels
-• Pod → SA: spec.serviceAccountName = web-sa
-• SA → Role: RoleBinding binds SA ‘web-sa’ to ClusterRole ‘secret-reader’
-• Role → Secret: rule allows [‘get’,’list’] on [‘secrets’]
-Assumptions / unknowns:
-- Network reachability to the exposed Service is assumed, not verified.
-- No NetworkPolicy / admission-control enforcement is modelled.
-
-
+  [1] APT-001 — Exposed Workload to Sensitive Secret
+      Severity: Critical — Externally exposed Service reaches Secret
+      'default/Secret/db-credentials' through a ClusterRole, giving
+      cluster-wide access to secret data.
+      Path:
+        default/Service/web-svc → default/Pod/web →
+        default/ServiceAccount/web-sa → cluster/ClusterRole/secret-reader →
+        default/Secret/db-credentials
+      Evidence per hop:
+        • Service → Pod:  spec.selector {'app': 'frontend'} ⊆ pod labels
+        • Pod → SA:       spec.serviceAccountName = web-sa
+        • SA → Role:      RoleBinding binds SA 'web-sa' to ClusterRole 'secret-reader'
+        • Role → Secret:  rule allows ['get','list'] on ['secrets']
+      Assumptions / unknowns:
+        - Network reachability to the exposed Service is assumed, not verified.
+        - No NetworkPolicy / admission-control enforcement is modelled.
+```
 
 Run it against the safe twin and it correctly reports nothing:
+
+```
 python -m kubepath analyze tests/manifests/safe
 ✓ No attack paths matched the documented templates.
-
+```
 
 ## How it works
 
