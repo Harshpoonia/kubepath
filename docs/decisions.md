@@ -11,6 +11,15 @@ track state and notable shifts.
 
 ## Decisions
 
+### D-010 · CLI output: human-readable text by default, `--json` flag (2026-10-17)
+**Decision:** The CLI prints formatted plain text by default and accepts a `--json`
+flag that emits the same analysis as structured JSON. No `rich`/color dependency for
+the MVP.
+**Why:** Plain text keeps the MVP lean and readable. Structured JSON is the format a
+later dashboard and the "re-run after fix and compare" deliverable will consume, so
+producing it now (from one source) avoids rework and matches the JSON-first storage plan.
+
+
 ### D-009 · "Exposed" means Service type LoadBalancer or NodePort (2026-10-17)
 **Decision:** For the attack-path entry point, a Service counts as externally
 exposed only if its `spec.type` is `LoadBalancer` or `NodePort`. ClusterIP and
