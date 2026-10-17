@@ -71,23 +71,32 @@ over the just-released 3.15 to avoid library-compatibility gaps.)
 | Phase | Status |
 |-------|--------|
 | 0. Environment + scaffolding | ✅ Done |
+
 | 1. Project structure, git, README | ✅ Done |
+
 | 2. YAML parser (loader, normalizer, models) | ✅ Done, tested |
-| 3. Graph builder | 🚧 In progress |
+
+| 3. Graph builder | ✅ Done, tested |
 | — Pod → ServiceAccount (`uses_serviceaccount`) | ✅ Done, tested |
 | — Service → Pod (`selects_pod`) | ✅ Done, tested |
-| — ServiceAccount → Role (`granted_role`) | 🚧 Building |
-| — Role → Secret (`permits_access`) | ⬜ Next |
+| — ServiceAccount → Role (`granted_role`) | ✅ Done, tested |
+| — Role → Secret (`permits_access`) | ✅ Done, tested |
+
 | 4. Security checks | ⬜ Not started |
+
 | 5. Attack-path templates | ⬜ Not started |
+
 | 6. Prioritization (severity tiers) | ⬜ Not started |
+
 | 7. CLI report | ⬜ Not started |
+
 | 8. Test manifests + evaluation | ⬜ Partial (test fixtures exist) |
 
 ---
 
 ## Changelog (notable changes)
 
+- **2026-10-17** — Completed graph builder: RBAC permission edge (Role→Secret). Full attack chain (Service→Pod→SA→Role→Secret) now connected and tested.
 - **2026-10-17** — Added Service→Pod selector edge; added RBAC binding edge (in progress).
 - **2026-10-17** — Graph builder created with first evidence-backed edge.
 - **2026-10-14** — Parser completed with pytest suite.

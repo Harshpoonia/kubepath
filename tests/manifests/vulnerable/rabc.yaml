@@ -5,4 +5,29 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    verbs: ["get", "list"]
+    verbs: ["get", "list"] 
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-sa-secret-binding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: web-sa
+    namespace: default
+roleRef:
+  kind: ClusterRole
+  name: secret-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: default
+type: Opaque
+data:
+  # NOTE: placeholder only — never put real secret values in test manifests.
+  password: cGxhY2Vob2xkZXI=

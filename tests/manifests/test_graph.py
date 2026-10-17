@@ -1,6 +1,8 @@
 """Tests for the graph builder."""
 
 from kubepath.graph.builder import (
+    add_binding_grants_role_edges,
+    add_role_permits_secret_edges,
     add_service_selects_pod_edges,
     add_uses_serviceaccount_edges,
     build_graph,
@@ -18,6 +20,8 @@ def _graph():
     g = build_graph(resources)
     add_uses_serviceaccount_edges(g)
     add_service_selects_pod_edges(g)
+    add_binding_grants_role_edges(g)
+    add_role_permits_secret_edges(g)
     return g
 
 
@@ -54,3 +58,34 @@ def test_service_selects_pod_via_label_subset():
     assert g.has_edge("default/Service/web-svc", "default/Pod/web")
     edge = g["default/Service/web-svc"]["default/Pod/web"]
     assert edge["relation"] == "selects_pod"
+    
+def test_serviceaccount_granted_clusterrole_via_binding():
+    g = _graph()
+    assert g.has_edge("default/ServiceAccount/web-sa", "cluster/ClusterRole/secret-reader")
+    edge = g["default/ServiceAccount/web-sa"]["cluster/ClusterRole/secret-reader"]
+    assert edge["relation"] == "granted_role"
+    assert "secret-reader" in edge["evidence"]
+    
+def test_clusterrole_permits_secret_access():
+    g = _graph()
+    assert g.has_edge("cluster/ClusterRole/secret-reader", "default/Secret/db-credentials")
+    edge = g["cluster/ClusterRole/secret-reader"]["default/Secret/db-credentials"]
+    assert edge["relation"] == "permits_secret_access"
+
+
+def test_full_attack_chain_is_connected():
+    """The whole path exists edge-by-edge: Service -> Pod -> SA -> Role -> Secret."""
+    import networkx as nx
+    g = _graph()
+    path = nx.shortest_path(
+        g,
+        source="default/Service/web-svc",
+        target="default/Secret/db-credentials",
+    )
+    assert path == [
+        "default/Service/web-svc",
+        "default/Pod/web",
+        "default/ServiceAccount/web-sa",
+        "cluster/ClusterRole/secret-reader",
+        "default/Secret/db-credentials",
+    ]
