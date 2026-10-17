@@ -28,6 +28,7 @@ def _print_text(result: dict) -> None:
     print(f"\n✗ Attack paths found: {len(paths)}")
     for n, p in enumerate(paths, start=1):
         print(f"\n  [{n}] {p['template_id']} — {p['template_name']}")
+        print(f"      Severity: {p['severity']} — {p['severity_rationale']}")
         print(f"      {p['description']}")
         print("      Path:")
         print(f"        {' → '.join(p['nodes'])}")

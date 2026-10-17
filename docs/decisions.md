@@ -11,6 +11,17 @@ track state and notable shifts.
 
 ## Decisions
 
+### D-011 · Severity by documented tier rules, not a numeric score (2026-10-17)
+**Decision:** Severity is assigned by explicit, written rules per template, each
+match carrying a tier (Critical/High/Medium/Low) plus a one-sentence rationale citing
+the factors that set it. No weighted numeric formula.
+**For APT-001:** exposed entry + reaches a Secret is the baseline; the tier then turns
+on permission breadth — a ClusterRole or wildcard verb → **Critical** (cluster-wide
+blast radius); a namespaced Role with specific verbs → **High**.
+**Why:** The concept doc favours transparent, explainable tiers over an opaque score
+with arbitrary weights. A written rationale is defensible in review; a magic number is not.
+
+
 ### D-010 · CLI output: human-readable text by default, `--json` flag (2026-10-17)
 **Decision:** The CLI prints formatted plain text by default and accepts a `--json`
 flag that emits the same analysis as structured JSON. No `rich`/color dependency for
@@ -106,7 +117,7 @@ over the just-released 3.15 to avoid library-compatibility gaps.)
 
 | 6. Prioritization (severity tiers) | ⬜ Not started |
 
-| 7. CLI report | ⬜ Not started |
+| 7. CLI report | ✅ Done (text + JSON) |
 
 | 8. Test manifests + evaluation | 🚧 Vulnerable + safe twin established |
 
@@ -114,6 +125,7 @@ over the just-released 3.15 to avoid library-compatibility gaps.)
 
 ## Changelog (notable changes)
 
+- **2026-10-17** — CLI working end to end: `python -m kubepath analyze <dir>` prints the found path with per-hop evidence and assumptions; `--json` emits structured output. Vulnerable folder flags APT-001; safe folder clean.
 - **2026-10-17** — Path engine built. Template APT-001 (Exposed Workload → Secret) found on vulnerable manifest and correctly NOT found on safe twin (same shape, role grants pods not secrets).
 - **2026-10-17** — Completed graph builder: RBAC permission edge (Role→Secret). Full attack chain (Service→Pod→SA→Role→Secret) now connected and tested.
 - **2026-10-17** — Added Service→Pod selector edge; added RBAC binding edge (in progress).

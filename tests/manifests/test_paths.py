@@ -63,3 +63,12 @@ def test_safe_cluster_yields_no_paths():
     The engine must report ZERO paths — no false positive."""
     matches = find_paths(_graph_from(SAFE_DIR))
     assert matches == []
+    
+def test_apt_001_is_critical_via_clusterrole():
+    """The vulnerable case uses a ClusterRole, so it must grade Critical."""
+    from kubepath.report import analyze
+    result = analyze(VULN_DIR)
+    assert len(result["paths"]) == 1
+    p = result["paths"][0]
+    assert p["severity"] == "Critical"
+    assert "ClusterRole" in p["severity_rationale"]

@@ -16,6 +16,7 @@ from kubepath.graph.builder import (
 from kubepath.parser.loader import load_yaml_files
 from kubepath.parser.normalizer import normalize
 from kubepath.paths.engine import find_paths
+from kubepath.scoring.severity import grade
 
 
 def analyze(directory: str) -> dict:
@@ -47,10 +48,13 @@ def analyze(directory: str) -> dict:
             {"from": m.nodes[i], "to": m.nodes[i + 1], "evidence": m.evidence[i]}
             for i in range(len(m.nodes) - 1)
         ]
+        tier, rationale = grade(graph, m.template.id, m.nodes)
         paths.append({
             "template_id": m.template.id,
             "template_name": m.template.name,
             "description": m.template.description,
+            "severity": tier,
+            "severity_rationale": rationale,
             "nodes": m.nodes,
             "hops": hops,
             "assumptions": m.template.assumptions,
