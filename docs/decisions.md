@@ -11,6 +11,15 @@ track state and notable shifts.
 
 ## Decisions
 
+### D-009 · "Exposed" means Service type LoadBalancer or NodePort (2026-10-17)
+**Decision:** For the attack-path entry point, a Service counts as externally
+exposed only if its `spec.type` is `LoadBalancer` or `NodePort`. ClusterIP and
+headless services are not treated as exposed.
+**Why:** These two types are the ones genuinely reachable from outside the cluster,
+matching the "internet-facing" entry point in the concept doc. It keeps false
+positives low. Internal-exposure/lateral-movement variants are noted as future
+extensions, not claimed now.
+
 ### D-008 · RBAC modelling scoped to clearly-correct cases (2026-10-17)
 **Decision:** Model the binding (ServiceAccount → Role/ClusterRole) and permission
 (Role → Secret) edges only for unambiguous cases. Handle: ServiceAccount subjects,
@@ -84,18 +93,19 @@ over the just-released 3.15 to avoid library-compatibility gaps.)
 
 | 4. Security checks | ⬜ Not started |
 
-| 5. Attack-path templates | ⬜ Not started |
+| 5. Attack-path templates | 🚧 First template done (APT-001), tested |
 
 | 6. Prioritization (severity tiers) | ⬜ Not started |
 
 | 7. CLI report | ⬜ Not started |
 
-| 8. Test manifests + evaluation | ⬜ Partial (test fixtures exist) |
+| 8. Test manifests + evaluation | 🚧 Vulnerable + safe twin established |
 
 ---
 
 ## Changelog (notable changes)
 
+- **2026-10-17** — Path engine built. Template APT-001 (Exposed Workload → Secret) found on vulnerable manifest and correctly NOT found on safe twin (same shape, role grants pods not secrets).
 - **2026-10-17** — Completed graph builder: RBAC permission edge (Role→Secret). Full attack chain (Service→Pod→SA→Role→Secret) now connected and tested.
 - **2026-10-17** — Added Service→Pod selector edge; added RBAC binding edge (in progress).
 - **2026-10-17** — Graph builder created with first evidence-backed edge.
