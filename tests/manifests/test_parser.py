@@ -10,7 +10,7 @@ def test_loads_all_documents():
     """Every resource across all files is found, including multi-doc files."""
     docs, issues = load_yaml_files(VULN_DIR)
     kinds = sorted(d.get("kind") for d in docs)
-    assert kinds == ["ClusterRole", "Pod", "ServiceAccount"]
+    assert kinds == ["ClusterRole", "Pod","Service", "ServiceAccount"]
     assert issues == []
 
 

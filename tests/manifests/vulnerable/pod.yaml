@@ -16,3 +16,17 @@ kind: ServiceAccount
 metadata:
   name: web-sa
   namespace: default
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-svc
+  namespace: default
+spec:
+  type: LoadBalancer
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 8080

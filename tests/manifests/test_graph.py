@@ -1,8 +1,13 @@
 """Tests for the graph builder."""
 
-from kubepath.graph.builder import add_uses_serviceaccount_edges, build_graph
+from kubepath.graph.builder import (
+    add_service_selects_pod_edges,
+    add_uses_serviceaccount_edges,
+    build_graph,
+)
 from kubepath.parser.loader import load_yaml_files
 from kubepath.parser.normalizer import normalize
+
 
 VULN_DIR = "tests/manifests/vulnerable"
 
@@ -12,6 +17,7 @@ def _graph():
     resources, _ = normalize(docs)
     g = build_graph(resources)
     add_uses_serviceaccount_edges(g)
+    add_service_selects_pod_edges(g)
     return g
 
 
@@ -40,4 +46,11 @@ def test_no_phantom_edge_to_missing_serviceaccount():
     )
     g = bg([pod])
     add_uses_serviceaccount_edges(g)
+    add_service_selects_pod_edges(g)
     assert g.number_of_edges() == 0
+
+def test_service_selects_pod_via_label_subset():
+    g = _graph()  # note: update _graph to add the new edges — see below
+    assert g.has_edge("default/Service/web-svc", "default/Pod/web")
+    edge = g["default/Service/web-svc"]["default/Pod/web"]
+    assert edge["relation"] == "selects_pod"

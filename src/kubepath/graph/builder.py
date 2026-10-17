@@ -60,3 +60,43 @@ def add_uses_serviceaccount_edges(graph: nx.DiGraph) -> None:
                 relation="uses_serviceaccount",
                 evidence=f"spec.serviceAccountName = {sa_name}",
             )
+            
+def add_service_selects_pod_edges(graph: nx.DiGraph) -> None:
+    """Connect each Service to the Pods it routes to, via label selectors.
+
+    Evidence: the Service's spec.selector matched against each Pod's labels.
+    Edge direction: Service -> Pod (traffic flows into the pod).
+
+    Matching rule: a Service selects a Pod when EVERY key/value in the
+    selector is present in the Pod's labels (subset match), and both are in
+    the same namespace. An empty or missing selector matches nothing — we
+    never treat "no selector" as "selects everything".
+    """
+    # Collect pods once, grouped by namespace, so we don't re-scan per service.
+    pods = [
+        (nid, d) for nid, d in graph.nodes(data=True) if d.get("kind") == "Pod"
+    ]
+
+    for svc_id, svc_data in list(graph.nodes(data=True)):
+        if svc_data.get("kind") != "Service":
+            continue
+
+        svc: Resource = svc_data["resource"]
+        selector = (svc.raw.get("spec") or {}).get("selector") or {}
+        if not selector:
+            continue  # no selector → selects nothing; do not guess
+
+        for pod_id, pod_data in pods:
+            pod: Resource = pod_data["resource"]
+            if pod.namespace != svc.namespace:
+                continue
+
+            pod_labels = pod.labels
+            # subset match: every selector pair must appear in the pod's labels
+            if all(pod_labels.get(k) == v for k, v in selector.items()):
+                graph.add_edge(
+                    svc_id,
+                    pod_id,
+                    relation="selects_pod",
+                    evidence=f"spec.selector {selector} ⊆ pod labels {pod_labels}",
+                )
