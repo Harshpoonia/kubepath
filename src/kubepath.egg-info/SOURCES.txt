@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/kubepath/__init__.py
+src/kubepath.egg-info/PKG-INFO
+src/kubepath.egg-info/SOURCES.txt
+src/kubepath.egg-info/dependency_links.txt
+src/kubepath.egg-info/top_level.txt
+src/kubepath/parser/__init__.py
