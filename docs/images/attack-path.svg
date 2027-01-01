@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="t">
+  <title id="t">KubePath attack path from an exposed Service to a Secret, with the configuration behind each step</title>
+  <style>.bg{fill:#F3F6FA}.ink{fill:#1B2A41}.soft{fill:#52627A}.leak{fill:#B01E52}.line{stroke:#6B7C93}.hot{stroke:#C2255C}@media (prefers-color-scheme:dark){.bg{fill:#1B2A41}.ink{fill:#F3F6FA}.soft{fill:#B4C1D3}.leak{fill:#FF8FB1}.line{stroke:#8FA0B8}.hot{stroke:#FF8FB1}}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}.s{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}</style>
+  <rect class="bg" width="640" height="440" rx="12"/>
+  <path class="line" d="M40 62V122" stroke-width="4" fill="none"/>
+  <text class="soft m" x="68" y="99" font-size="21">selector app=frontend matches pod labels</text>
+  <circle class="ink" cx="40" cy="48" r="10"/>
+  <text class="ink s" x="68" y="57" font-size="26" font-weight="700">Service web-svc</text>
+  <path class="line" d="M40 150V210" stroke-width="4" fill="none"/>
+  <text class="soft m" x="68" y="187" font-size="21">serviceAccountName = web-sa</text>
+  <circle class="ink" cx="40" cy="136" r="10"/>
+  <text class="ink s" x="68" y="145" font-size="26" font-weight="700">Pod web</text>
+  <path class="line" d="M40 238V298" stroke-width="4" fill="none"/>
+  <text class="soft m" x="68" y="275" font-size="21">RoleBinding binds web-sa to the role</text>
+  <circle class="ink" cx="40" cy="224" r="10"/>
+  <text class="ink s" x="68" y="233" font-size="26" font-weight="700">ServiceAccount web-sa</text>
+  <path class="hot" d="M40 326V386" stroke-width="4" fill="none"/>
+  <text class="soft m" x="68" y="363" font-size="21">rule allows get, list on secrets</text>
+  <circle class="ink" cx="40" cy="312" r="10"/>
+  <text class="ink s" x="68" y="321" font-size="26" font-weight="700">ClusterRole secret-reader</text>
+  <circle class="leak" cx="40" cy="400" r="10"/>
+  <text class="leak s" x="68" y="409" font-size="26" font-weight="700">Secret db-credentials</text>
+</svg>
