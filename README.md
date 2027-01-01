@@ -1,43 +1,31 @@
-# KubePath — Kubernetes Attack-Path Analyzer
+# KubePath
 
-KubePath reads Kubernetes YAML manifests, builds a graph of resources and their
-relationships, and finds **evidence-backed potential attack paths** from an
-externally exposed workload to a sensitive asset — showing the configuration
-behind every link and the assumptions behind every claim.
+**Traces how an exposed Kubernetes service could reach a secret, and cites the config behind every step.**
 
-> **Potential, not proven.** A path found in configuration is a *potential*
-> attack path, not proof of exploitability. Network reachability, runtime state,
-> NetworkPolicy, and admission control are reported as assumptions — not asserted
-> as facts. KubePath never claims a relationship the manifests don't support.
+KubePath reads a folder of Kubernetes YAML. It never connects to a cluster and never reads secret values.
 
----
+![Attack path from Service to Pod to ServiceAccount to ClusterRole to Secret, with the evidence for each step](docs/images/attack-path.svg)
 
-## What it does
+> **Potential, not proven.** KubePath reports what the config allows. It doesn't check network reachability, NetworkPolicy, admission control or anything at runtime, and every path it reports says so.
 
-- **Parses** Services, Pods, ServiceAccounts, Roles, ClusterRoles, and
-  RoleBindings from a folder of manifests — reporting anything it can't parse
-  rather than dropping it silently.
-- **Builds a directed graph** where every edge is justified by a specific
-  configuration field (a selector, a `serviceAccountName`, an RBAC rule).
-- **Detects documented attack-path templates** — not arbitrary paths. It finds
-  only known, named patterns and stays silent on everything else.
-- **Rates severity** with transparent tiers (Critical/High/Medium/Low) and a
-  written rationale — no opaque numeric score.
-- **Outputs** a human-readable report or structured JSON.
+## Try it
 
-## Example
+Requires Python 3.13 or newer.
 
-A workload where an internet-facing Service routes to a Pod whose ServiceAccount
-is granted cluster-wide secret access:
+```bash
+git clone https://github.com/Harshpoonia/kubepath
+cd kubepath
+python -m venv venv
+source venv/bin/activate      # Windows: .\venv\Scripts\Activate.ps1
+pip install -e .
 
-## Example
-
-A workload where an internet-facing Service routes to a Pod whose ServiceAccount
-is granted cluster-wide secret access:
-
-```
 python -m kubepath analyze tests/manifests/vulnerable
+python -m kubepath analyze tests/manifests/safe
 ```
+
+Add `--json` for structured output.
+
+The vulnerable example reports one Critical path (shortened here):
 
 ```
 ✗ Attack paths found: 1
@@ -50,96 +38,40 @@ python -m kubepath analyze tests/manifests/vulnerable
         default/Service/web-svc → default/Pod/web →
         default/ServiceAccount/web-sa → cluster/ClusterRole/secret-reader →
         default/Secret/db-credentials
-      Evidence per hop:
-        • Service → Pod:  spec.selector {'app': 'frontend'} ⊆ pod labels
-        • Pod → SA:       spec.serviceAccountName = web-sa
-        • SA → Role:      RoleBinding binds SA 'web-sa' to ClusterRole 'secret-reader'
-        • Role → Secret:  rule allows ['get','list'] on ['secrets']
-      Assumptions / unknowns:
-        - Network reachability to the exposed Service is assumed, not verified.
-        - No NetworkPolicy / admission-control enforcement is modelled.
 ```
 
-Run it against the safe twin and it correctly reports nothing:
+The safe example reports nothing:
 
 ```
-python -m kubepath analyze tests/manifests/safe
 ✓ No attack paths matched the documented templates.
 ```
 
 ## How it works
 
-YAML manifests
-→ Parser (loader + normalizer → typed Resource objects)
-→ Graph builder (NetworkX DiGraph; evidence-backed typed edges)
-→ Path engine (matches documented templates by edge sequence)
-→ Severity (documented tier rules + written rationale)
-→ CLI report (text or --json)
+1. **Parse:** load the YAML and report anything that can't be read.
+2. **Build a graph:** connect resources only where a config field justifies it, and store that field as evidence.
+3. **Match:** look for documented attack patterns, not arbitrary paths.
+4. **Rate:** assign Critical, High, Medium or Low by written rules, with a reason.
 
+The reasoning behind each choice is in the [decision log](docs/decisions.md).
 
-Every edge type is a documented relationship:
-`selects_pod`, `uses_serviceaccount`, `granted_role`, `permits_secret_access`.
+## What it covers
 
-## Install & run
+| Area | Covered | Not covered yet |
+|---|---|---|
+| Attack patterns | One: exposed workload to secret (APT-001) | Everything else |
+| Exposure | `LoadBalancer` and `NodePort` services | Internal movement |
+| RBAC | RoleBindings to a Role or ClusterRole that can read secrets | ClusterRoleBindings, users, groups, cross-namespace subjects |
 
-```bash
-py -3.14 -m venv venv
-.\venv\Scripts\Activate.ps1          # Windows (use source venv/bin/activate on Linux/macOS)
-pip install -r requirements.txt
-pip install -e .
-
-python -m kubepath analyze <folder-of-yaml>
-python -m kubepath analyze <folder-of-yaml> --json
-```
-
-Run the tests:
+## Tests
 
 ```bash
+pip install -e ".[dev]"
 pytest
 ```
 
-## Scope (what it deliberately does and does not claim)
-
-KubePath is an MVP focused on **local static analysis of supplied YAML**. It is
-intentionally bounded — these are documented decisions, not oversights:
-
-- **Static only** — no live-cluster collection, no runtime or network reachability.
-- **One attack-path template** (APT-001). It does not claim exhaustive discovery.
-- **Partial RBAC** — detects secret-read rules (`get`/`list`/`watch`/`*` on
-  `secrets`); defers cross-namespace subjects, Group/User subjects, and
-  ClusterRoleBindings.
-- **"Exposed"** means Service type `LoadBalancer` or `NodePort`.
-- **Never reads Secret values** — works from metadata and access scope only.
-
-Design decisions and their rationale are recorded in
-[`docs/decisions.md`](docs/decisions.md).
-
-## Tech stack
-
-Python 3.14 · PyYAML · NetworkX · pytest
-
-## Roadmap
-
-- [x] YAML parser with validation
-- [x] Evidence-backed resource graph
-- [x] Attack-path template engine (APT-001)
-- [x] Severity tiers with rationale
-- [x] CLI (text + JSON)
-- [x] Vulnerable / safe test manifests
-- [ ] Additional path templates
-- [ ] Remediation suggestions
-- [ ] Before/after re-run comparison
-- [ ] Dashboard (FastAPI + Streamlit)
-
-## Status
-
-🚧 Active development — core MVP complete.
+Next up: more attack patterns, fix suggestions, and comparing results before and after a fix.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
----
-
-Built by Harsh — [github.com/Harshpoonia](https://github.com/Harshpoonia)
-
+[MIT](LICENSE)
